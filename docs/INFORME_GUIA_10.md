@@ -341,8 +341,8 @@ flutter test
 # 3. Verificación de historial de commits del equipo
 git log --graph --oneline --all -n 10
 
-# 4. Verificación de estado de las reglas desplegadas en Firebase
-firebase firestore:rules:get
+# 4. Verificación y despliegue de reglas en Firebase CLI
+firebase deploy --only firestore:rules
 ```
 
 ### Guía de Capturas Requeridas para el Informe Final
