@@ -131,6 +131,22 @@ void main() {
     );
 
     blocTest<MedicamentosBloc, MedicamentosState>(
+      'elimina un medicamento existente',
+      build: () => MedicamentosBloc(
+        _RepositorioFalso(iniciales: <Medicamento>[_medicamento('1')]),
+      ),
+      act: (bloc) => bloc.add(const EliminarMedicamento('1')),
+      wait: const Duration(milliseconds: 20),
+      expect: () => <Matcher>[
+        isA<MedicamentosCargados>().having(
+          (estado) => estado.medicamentos,
+          'medicamentos restantes',
+          isEmpty,
+        ),
+      ],
+    );
+
+    blocTest<MedicamentosBloc, MedicamentosState>(
       'emite error cuando el repositorio falla',
       build: () => MedicamentosBloc(_RepositorioFalso(falla: true)),
       act: (bloc) => bloc.add(const CargarMedicamentos()),

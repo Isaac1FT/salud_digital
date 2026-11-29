@@ -159,65 +159,85 @@ class MedicamentosPage extends StatelessWidget {
               itemCount: estado.medicamentos.length,
               itemBuilder: (context, indice) {
                 final medicamento = estado.medicamentos[indice];
-                return Card(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
+                return Dismissible(
+                  key: ValueKey<String>(medicamento.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 24),
+                    color: Theme.of(context).colorScheme.error,
+                    child: Icon(
+                      Icons.delete,
+                      color: Theme.of(context).colorScheme.onError,
+                    ),
+                  ),
+                  confirmDismiss: (_) =>
+                      _confirmarEliminacion(context, medicamento),
+                  onDismissed: (_) => context
+                      .read<MedicamentosBloc>()
+                      .add(EliminarMedicamento(medicamento.id)),
+                  child: Card(
+                    margin: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 8,
                     ),
-                    leading: CircleAvatar(
-                      backgroundColor: medicamento.activo
-                          ? tema.colorScheme.secondaryContainer
-                          : tema.colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.medication,
-                        color: medicamento.activo
-                            ? tema.colorScheme.onSecondaryContainer
-                            : tema.colorScheme.onSurfaceVariant,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
-                    ),
-                    title: Text(
-                      medicamento.nombre,
-                      style: tema.textTheme.titleMedium,
-                    ),
-                    subtitle: Text(
-                      '${medicamento.dosis} · ${medicamento.horaTexto}\n'
-                      'Cada ${medicamento.frecuenciaHoras} h · '
-                      '${medicamento.activo ? 'Activo' : 'Inactivo'}',
-                      style: tema.textTheme.bodyMedium,
-                    ),
-                    isThreeLine: true,
-                    trailing: PopupMenuButton<String>(
-                      tooltip: 'Acciones del medicamento',
-                      onSelected: (accion) {
-                        switch (accion) {
-                          case 'editar':
-                            _abrirFormulario(
-                              context,
-                              medicamento: medicamento,
-                            );
-                          case 'toma':
-                            _registrarToma(context, medicamento);
-                          case 'eliminar':
-                            _eliminar(context, medicamento);
-                        }
-                      },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(
-                          value: 'editar',
-                          child: Text('Editar'),
+                      leading: CircleAvatar(
+                        backgroundColor: medicamento.activo
+                            ? tema.colorScheme.secondaryContainer
+                            : tema.colorScheme.surfaceContainerHighest,
+                        child: Icon(
+                          Icons.medication,
+                          color: medicamento.activo
+                              ? tema.colorScheme.onSecondaryContainer
+                              : tema.colorScheme.onSurfaceVariant,
                         ),
-                        PopupMenuItem(
-                          value: 'toma',
-                          child: Text('Registrar toma'),
-                        ),
-                        PopupMenuItem(
-                          value: 'eliminar',
-                          child: Text('Eliminar'),
-                        ),
-                      ],
+                      ),
+                      title: Text(
+                        medicamento.nombre,
+                        style: tema.textTheme.titleMedium,
+                      ),
+                      subtitle: Text(
+                        '${medicamento.dosis} · ${medicamento.horaTexto}\n'
+                        'Cada ${medicamento.frecuenciaHoras} h · '
+                        '${medicamento.activo ? 'Activo' : 'Inactivo'}',
+                        style: tema.textTheme.bodyMedium,
+                      ),
+                      isThreeLine: true,
+                      trailing: PopupMenuButton<String>(
+                        tooltip: 'Acciones del medicamento',
+                        onSelected: (accion) {
+                          switch (accion) {
+                            case 'editar':
+                              _abrirFormulario(
+                                context,
+                                medicamento: medicamento,
+                              );
+                            case 'toma':
+                              _registrarToma(context, medicamento);
+                            case 'eliminar':
+                              _eliminar(context, medicamento);
+                          }
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: 'editar',
+                            child: Text('Editar'),
+                          ),
+                          PopupMenuItem(
+                            value: 'toma',
+                            child: Text('Registrar toma'),
+                          ),
+                          PopupMenuItem(
+                            value: 'eliminar',
+                            child: Text('Eliminar'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
